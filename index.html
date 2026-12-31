@@ -7,102 +7,100 @@
 <title>ClipPilot AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif;padding:20px}
-header{font-size:27px;font-weight:bold;color:#7c9cff;margin:20px 0}
-p{color:#b7bfd2;line-height:1.6}
-.card{background:#151d30;border:1px solid #303c58;border-radius:16px;padding:18px;margin:18px 0}
-input,button{width:100%;padding:14px;border-radius:10px;margin-top:12px;font-size:15px}
-input{background:#0c1425;color:white;border:1px solid #485779}
-button{background:#647cff;color:white;border:0;font-weight:bold}
-button:disabled{opacity:.4}
-.step{color:#8ca5ff;font-weight:bold}
-#result{white-space:pre-wrap;overflow-wrap:anywhere;color:#a9e9c1}
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:22px 0}
+.logo{font-size:32px;font-weight:bold;color:#65a5ff}
+p{color:#aab5cc}
+.card{background:#151d30;padding:18px;border-radius:16px;margin:15px 0}
+h2{font-size:19px}
+label{display:block;margin:14px 0 7px}
+input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #34415c;background:#0c1425;color:white}
+textarea{min-height:110px;resize:vertical}
+button{width:100%;padding:15px;background:#397cff;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:15px}
+button:disabled{opacity:.5}
+#status{color:#83b5ff;overflow-wrap:anywhere}
+footer{text-align:center;color:#75829c;margin:25px}
 </style>
 </head>
 <body>
-<header>✂ ClipPilot AI</header>
-<p>AI Video Editing & Automation Platform</p>
+<header>
+<div class="logo">✂ ClipPilot AI</div>
+<p>Your Smart Video Editing Assistant</p>
+</header>
 
 <div class="card">
-<div class="step">STEP 01 — CAMPAIGN PDF</div>
-<h2>Upload Campaign Requirement</h2>
-<p>पहले Campaign की PDF चुनें।</p>
-<input type="file" id="pdf" accept=".pdf,application/pdf">
-<button id="read" disabled>Read Campaign PDF</button>
-<p id="result"></p>
-</div>
+<h2>🎬 Create Your Video</h2>
 
-<div class="card" id="video" style="opacity:.45">
-<div class="step">STEP 02 — VIDEO LINK</div>
-<h2>YouTube / Video Import</h2>
-<p>PDF चुनने के बाद वीडियो लिंक डालें।</p>
-<input id="url" type="url" placeholder="Paste YouTube or Drive link">
-<button id="check" disabled>Check Video Link</button>
+<label>Video Link</label>
+<input id="video" type="url" placeholder="Paste YouTube or video link">
+
+<label>Upload Video</label>
+<input id="file" type="file" accept="video/*">
+
+<label>Upload Manual / Instructions</label>
+<input id="manualFile" type="file" accept=".pdf,.txt">
+
+<label>Editing Instructions</label>
+<textarea id="instructions" placeholder="Paste your campaign manual and editing instructions here..."></textarea>
+
+<label>Target Audience</label>
+<select id="audience">
+<option value="">Select Audience</option>
+<option>USA</option>
+<option>India</option>
+<option>UK</option>
+<option>Canada</option>
+<option>Other / As instructed in manual</option>
+</select>
+
+<label>Video Format</label>
+<select id="format">
+<option>9:16 Shorts / Reels</option>
+<option>16:9 YouTube</option>
+<option>1:1 Square</option>
+</select>
+
+<label>Upload Platform</label>
+<select id="platform">
+<option>YouTube</option>
+<option>Instagram</option>
+<option>YouTube + Instagram</option>
+</select>
+
+<button onclick="createProject()">Create Editing Project</button>
 <p id="status"></p>
 </div>
 
 <div class="card">
-<div class="step">STEP 03 — EXPORT</div>
-<h2>Video Settings</h2>
-<p>Shorts और Reels के लिए वीडियो फॉर्मेट 9:16 रहेगा।</p>
-<p>AI editing और export का सिस्टम अगले चरण में जोड़ा जाएगा।</p>
+<h2>📤 Export Video</h2>
+<p>Edited video export will be available after the AI editing server is connected.</p>
+<button disabled>Download Edited Video</button>
+<button disabled>Upload to YouTube / Instagram</button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<footer>ClipPilot AI © 2026</footer>
+
 <script>
-const pdfInput=document.getElementById('pdf');
-const readBtn=document.getElementById('read');
-const result=document.getElementById('result');
-const video=document.getElementById('video');
-const url=document.getElementById('url');
-const check=document.getElementById('check');
+function createProject(){
+const video=document.getElementById('video').value;
+const file=document.getElementById('file').files[0];
+const manual=document.getElementById('manualFile').files[0];
+const instructions=document.getElementById('instructions').value;
+const audience=document.getElementById('audience').value;
+const format=document.getElementById('format').value;
+const platform=document.getElementById('platform').value;
+const status=document.getElementById('status');
 
-pdfInput.onchange=()=>{
- readBtn.disabled=!pdfInput.files.length;
- result.textContent='';
-};
-
-readBtn.onclick=async()=>{
- const file=pdfInput.files[0];
- if(!file)return;
- if(!window.pdfjsLib){
-  result.textContent='PDF reader load नहीं हुआ। इंटरनेट जाँचें।';
-  return;
- }
- readBtn.disabled=true;
- result.textContent='PDF पढ़ी जा रही है...';
- try{
-  pdfjsLib.GlobalWorkerOptions.workerSrc=
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const data=await file.arrayBuffer();
-  const doc=await pdfjsLib.getDocument({data}).promise;
-  let text='';
-  for(let i=1;i<=doc.numPages;i++){
-   const page=await doc.getPage(i);
-   const content=await page.getTextContent();
-   text+=content.items.map(x=>x.str).join(' ')+'\n';
-  }
-  if(!text.trim())throw new Error('PDF में पढ़ने योग्य टेक्स्ट नहीं मिला।');
-  result.textContent='PDF पढ़ ली गई। कुल पेज: '+doc.numPages+
-   '\n\nCampaign Requirement:\n'+text.slice(0,12000);
-  video.style.opacity='1';
-  check.disabled=false;
- }catch(e){
-  result.textContent='PDF पढ़ने में समस्या: '+e.message;
- }finally{
-  readBtn.disabled=false;
- }
-};
-
-check.onclick=()=>{
- const value=url.value.trim();
- if(!/^https?:\/\/\S+$/i.test(value)){
-  document.getElementById('status').textContent='सही वीडियो लिंक डालें।';
-  return;
- }
- document.getElementById('status').textContent=
- 'लिंक दर्ज हो गया है। अगले चरण में वीडियो एक्सेस और AI Editing जोड़ी जाएगी।';
-};
+if(!video && !file){
+status.textContent="Please add a video link or upload a video.";
+return;
+}
+if(!instructions && !manual){
+status.textContent="Please add your manual or instructions.";
+return;
+}
+status.textContent="Project details ready! AI editing server connection is the next setup step.";
+}
 </script>
 </body>
 </html>
