@@ -1,106 +1,118 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ClipPilot AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif;padding:20px}
-header{text-align:center;padding:22px 0}
-.logo{font-size:32px;font-weight:bold;color:#65a5ff}
-p{color:#aab5cc}
-.card{background:#151d30;padding:18px;border-radius:16px;margin:15px 0}
+body{
+ margin:0;background:#080d1b;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+header{text-align:center;padding:20px}
+.logo{font-size:30px;font-weight:bold;color:#6d9cff}
+.sub{color:#9eabc4}
+.card{
+ background:#141e33;padding:20px;
+ border:1px solid #293957;
+ border-radius:16px;margin:18px 0;
+}
 h2{font-size:19px}
-label{display:block;margin:14px 0 7px}
-input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #34415c;background:#0c1425;color:white}
-textarea{min-height:110px;resize:vertical}
-button{width:100%;padding:15px;background:#397cff;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:15px}
-button:disabled{opacity:.5}
-#status{color:#83b5ff;overflow-wrap:anywhere}
-footer{text-align:center;color:#75829c;margin:25px}
+input,textarea{
+ width:100%;padding:14px;margin:10px 0;
+ border-radius:9px;border:1px solid #344666;
+ background:#091326;color:white;
+}
+textarea{height:100px}
+button{
+ width:100%;padding:15px;margin-top:10px;
+ border:0;border-radius:10px;
+ background:#527dff;color:white;
+ font-size:16px;font-weight:bold;
+}
+button:active{opacity:.8}
+.option{
+ display:block;padding:12px;background:#0b1428;
+ margin:8px 0;border-radius:9px;
+}
+.small{color:#9eabc4;font-size:13px}
+#status{color:#8fb2ff;margin-top:15px}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">✂ ClipPilot AI</div>
-<p>Your Smart Video Editing Assistant</p>
+ <div class="logo">🚀 ClipPilot AI</div>
+ <p class="sub">Your Smart AI Video Editing Assistant</p>
 </header>
 
 <div class="card">
-<h2>🎬 Create Your Video</h2>
+ <h2>🎬 Create Your Video</h2>
+ <label>Video Link</label>
+ <input id="videoLink" type="url"
+ placeholder="Paste YouTube or video link">
 
-<label>Video Link</label>
-<input id="video" type="url" placeholder="Paste YouTube or video link">
+ <label>Upload Video (optional)</label>
+ <input id="videoFile" type="file" accept="video/*">
 
-<label>Upload Video</label>
-<input id="file" type="file" accept="video/*">
+ <label>Upload Manual / Instructions</label>
+ <input id="manualFile" type="file"
+ accept=".txt,.pdf,.doc,.docx">
 
-<label>Upload Manual / Instructions</label>
-<input id="manualFile" type="file" accept=".pdf,.txt">
+ <label>Editing Instructions</label>
+ <textarea id="instructions"
+ placeholder="Describe how you want your video edited..."></textarea>
 
-<label>Editing Instructions</label>
-<textarea id="instructions" placeholder="Paste your campaign manual and editing instructions here..."></textarea>
-
-<label>Target Audience</label>
-<select id="audience">
-<option value="">Select Audience</option>
-<option>USA</option>
-<option>India</option>
-<option>UK</option>
-<option>Canada</option>
-<option>Other / As instructed in manual</option>
-</select>
-
-<label>Video Format</label>
-<select id="format">
-<option>9:16 Shorts / Reels</option>
-<option>16:9 YouTube</option>
-<option>1:1 Square</option>
-</select>
-
-<label>Upload Platform</label>
-<select id="platform">
-<option>YouTube</option>
-<option>Instagram</option>
-<option>YouTube + Instagram</option>
-</select>
-
-<button onclick="createProject()">Create Editing Project</button>
-<p id="status"></p>
+ <button onclick="startEditing()">✨ Start AI Editing</button>
+ <p id="status"></p>
 </div>
 
 <div class="card">
-<h2>📤 Export Video</h2>
-<p>Edited video export will be available after the AI editing server is connected.</p>
-<button disabled>Download Edited Video</button>
-<button disabled>Upload to YouTube / Instagram</button>
+ <h2>⚙️ Editing Features</h2>
+ <div class="option">✂️ Automatic Video Clipping</div>
+ <div class="option">🎯 Target Audience Selection</div>
+ <div class="option">🔊 Voice & Music Options</div>
+ <div class="option">📝 Captions & Subtitles</div>
+ <div class="option">📱 9:16 Shorts / Reels Format</div>
 </div>
 
-<footer>ClipPilot AI © 2026</footer>
+<div class="card">
+ <h2>📤 Export Video</h2>
+ <p class="small">Your edited video will appear here after processing.</p>
+ <button onclick="alert('Connect the video processing backend first.')">
+ Download Export
+ </button>
+</div>
+
+<div class="card">
+ <h2>🌐 Social Media Upload</h2>
+ <div class="option">▶️ YouTube</div>
+ <div class="option">📸 Instagram</div>
+ <p class="small">Account connection and upload API required.</p>
+</div>
 
 <script>
-function createProject(){
-const video=document.getElementById('video').value;
-const file=document.getElementById('file').files[0];
-const manual=document.getElementById('manualFile').files[0];
-const instructions=document.getElementById('instructions').value;
-const audience=document.getElementById('audience').value;
-const format=document.getElementById('format').value;
-const platform=document.getElementById('platform').value;
-const status=document.getElementById('status');
+function startEditing(){
+ const link=document.getElementById('videoLink').value;
+ const file=document.getElementById('videoFile').files[0];
+ const manual=document.getElementById('manualFile').files[0];
+ const instructions=document.getElementById('instructions').value;
 
-if(!video && !file){
-status.textContent="Please add a video link or upload a video.";
-return;
-}
-if(!instructions && !manual){
-status.textContent="Please add your manual or instructions.";
-return;
-}
-status.textContent="Project details ready! AI editing server connection is the next setup step.";
+ if(!link && !file){
+  alert('Please add a video link or upload a video.');
+  return;
+ }
+ if(!manual && !instructions.trim()){
+  alert('Please add your editing manual or instructions.');
+  return;
+ }
+
+ document.getElementById('status').innerText =
+ 'Request ready! AI processing backend connection is required.';
 }
 </script>
+
 </body>
 </html>
