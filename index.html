@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipPilot AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif;padding:20px}
+header{font-size:27px;font-weight:bold;color:#7c9cff;margin:20px 0}
+p{color:#b7bfd2;line-height:1.6}
+.card{background:#151d30;border:1px solid #303c58;border-radius:16px;padding:18px;margin:18px 0}
+input,button{width:100%;padding:14px;border-radius:10px;margin-top:12px;font-size:15px}
+input{background:#0c1425;color:white;border:1px solid #485779}
+button{background:#647cff;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.4}
+.step{color:#8ca5ff;font-weight:bold}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;color:#a9e9c1}
+</style>
+</head>
+<body>
+<header>✂ ClipPilot AI</header>
+<p>AI Video Editing & Automation Platform</p>
+
+<div class="card">
+<div class="step">STEP 01 — CAMPAIGN PDF</div>
+<h2>Upload Campaign Requirement</h2>
+<p>पहले Campaign की PDF चुनें।</p>
+<input type="file" id="pdf" accept=".pdf,application/pdf">
+<button id="read" disabled>Read Campaign PDF</button>
+<p id="result"></p>
+</div>
+
+<div class="card" id="video" style="opacity:.45">
+<div class="step">STEP 02 — VIDEO LINK</div>
+<h2>YouTube / Video Import</h2>
+<p>PDF चुनने के बाद वीडियो लिंक डालें।</p>
+<input id="url" type="url" placeholder="Paste YouTube or Drive link">
+<button id="check" disabled>Check Video Link</button>
+<p id="status"></p>
+</div>
+
+<div class="card">
+<div class="step">STEP 03 — EXPORT</div>
+<h2>Video Settings</h2>
+<p>Shorts और Reels के लिए वीडियो फॉर्मेट 9:16 रहेगा।</p>
+<p>AI editing और export का सिस्टम अगले चरण में जोड़ा जाएगा।</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const pdfInput=document.getElementById('pdf');
+const readBtn=document.getElementById('read');
+const result=document.getElementById('result');
+const video=document.getElementById('video');
+const url=document.getElementById('url');
+const check=document.getElementById('check');
+
+pdfInput.onchange=()=>{
+ readBtn.disabled=!pdfInput.files.length;
+ result.textContent='';
+};
+
+readBtn.onclick=async()=>{
+ const file=pdfInput.files[0];
+ if(!file)return;
+ if(!window.pdfjsLib){
+  result.textContent='PDF reader load नहीं हुआ। इंटरनेट जाँचें।';
+  return;
+ }
+ readBtn.disabled=true;
+ result.textContent='PDF पढ़ी जा रही है...';
+ try{
+  pdfjsLib.GlobalWorkerOptions.workerSrc=
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const data=await file.arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data}).promise;
+  let text='';
+  for(let i=1;i<=doc.numPages;i++){
+   const page=await doc.getPage(i);
+   const content=await page.getTextContent();
+   text+=content.items.map(x=>x.str).join(' ')+'\n';
+  }
+  if(!text.trim())throw new Error('PDF में पढ़ने योग्य टेक्स्ट नहीं मिला।');
+  result.textContent='PDF पढ़ ली गई। कुल पेज: '+doc.numPages+
+   '\n\nCampaign Requirement:\n'+text.slice(0,12000);
+  video.style.opacity='1';
+  check.disabled=false;
+ }catch(e){
+  result.textContent='PDF पढ़ने में समस्या: '+e.message;
+ }finally{
+  readBtn.disabled=false;
+ }
+};
+
+check.onclick=()=>{
+ const value=url.value.trim();
+ if(!/^https?:\/\/\S+$/i.test(value)){
+  document.getElementById('status').textContent='सही वीडियो लिंक डालें।';
+  return;
+ }
+ document.getElementById('status').textContent=
+ 'लिंक दर्ज हो गया है। अगले चरण में वीडियो एक्सेस और AI Editing जोड़ी जाएगी।';
+};
+</script>
+</body>
+</html>
